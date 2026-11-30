@@ -1,0 +1,28 @@
+# 민감 자료 — 절대 커밋하지 않는다
+data/
+!data/README.md
+*.csv
+*.xlsx
+*.xls
+계약서*
+영수증*
+통장*
+정산*
+
+# 환경변수·키
+.env
+.env.*
+!.env.example
+
+# OS·에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 빌드·의존성
+node_modules/
+dist/
+build/
+.cache/
+*.log
