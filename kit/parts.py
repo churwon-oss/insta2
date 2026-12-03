@@ -74,18 +74,21 @@ def eye(cx, cy, w=46.0, h=30.0, pal=None, expr="neutral", flip=False,
     elif expr == "shock":
         out.append(ink([(cx - w * 0.62, cy - hh * 0.95), (cx, cy - hh * 1.35),
                         (cx + w * 0.64, cy - hh * 0.9)],
-                       width=9.0, seed=seed + ":brow", wobble=0.6))
+                       width=7.5, seed=seed + ":brow", wobble=0.6))
     elif expr == "grief":
         out.append(ink([(cx - w * 0.6, cy - hh * 1.3), (cx, cy - hh * 0.95),
                         (cx + w * 0.6, cy - hh * 1.25)],
-                       width=9.5, seed=seed + ":brow", wobble=0.6))
+                       width=8.0, seed=seed + ":brow", wobble=0.6))
     else:
         out.append(ink([(cx - w * 0.6, cy - hh * 1.15), (cx, cy - hh * 1.3),
                         (cx + w * 0.62, cy - hh * 1.05)],
-                       width=9.5, pressure=[0.6, 1.15, 0.7], seed=seed + ":brow",
+                       width=7.5, pressure=[0.5, 1.1, 0.6], seed=seed + ":brow",
                        wobble=0.6, taper=(0.12, 0.2)))
+    out.append(ink([(cx - w * 0.52, cy - hh * 1.55), (cx, cy - hh * 1.72),
+                    (cx + w * 0.54, cy - hh * 1.48)], width=2.4,
+                   seed=seed + ":crease", wobble=0.7))
     out.append(ticks(cx - w * 0.5, cy + hh * 0.9, cx + w * 0.5, cy + hh * 0.85,
-                     n=4, length=4.5, width=1.3, seed=seed + ":pore", jitter=4))
+                     n=7, length=6.0, width=1.6, seed=seed + ":pore", jitter=6))
     _ = shade, g
     return "".join(out)
 

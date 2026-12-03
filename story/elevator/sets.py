@@ -91,6 +91,14 @@ def lobby_layers(door_open: float = 0.0) -> dict:
                             P["skin_light"], amp=2.4, seed="shaft", smooth=False))
     back.append(jitter_poly([(120, 790), (300, 776), (700, 1720), (470, 1760)],
                             P["cream"], amp=2.0, seed="shaft2", smooth=False))
+    # wainscot band along the lower wall
+    back.append(jitter_poly([(0, 1180), (SET_W, 1140), (SET_W, 1640), (0, 1640)],
+                            "#4a4470", amp=2.0, seed="wainscot", smooth=False))
+    back.append(course_lines(0, 1150, SET_W, 490, rows=3, width=2.2, seed="wains"))
+    back.append(ink([(0, 1180), (SET_W, 1140)], width=5.0, seed="wainline", wobble=0.8))
+    back.append(_mailboxes(86, 880, 300, 280, 3, 3, "mail"))
+    back.append(_board(1150, 400, 300, 300, "board"))
+    back.append(_extinguisher(170, 1340, 1.0, "ext"))
     # the plant: background life, its leaves move
     back.append(plant(1300, 1240))
 
@@ -124,6 +132,8 @@ def lobby_layers(door_open: float = 0.0) -> dict:
                    width=6.0, closed=True, seed="frameo", wobble=0.8, smooth=False))
     mid.append(_indicator(cx, 330, "ind"))
     mid.append(_panel(dr + 150, 1000, "panel"))
+    mid.append(_ceiling_lights("clight"))
+    mid.append(_notice(dl - 230, 760, 170, 210, "doornotice"))
 
     # --- fg: the tiled floor and a pillar edge ------------------------------
     fg.append(jitter_poly([(0, 1640), (SET_W, 1640), (SET_W, SET_H), (0, SET_H)],
@@ -135,6 +145,7 @@ def lobby_layers(door_open: float = 0.0) -> dict:
         x = SET_W * i / 6
         fg.append(ink([(x, 1640), (x + (x - SET_W / 2) * 0.42, SET_H)],
                       width=2.4, seed=f"tilev{i}", wobble=0.6))
+    fg.append(_mat(520, 1700, 460, 130, "mat"))
     fg.append(ink([(0, 1640), (SET_W, 1640)], width=5.0, seed="floorline", wobble=0.8))
     return dict(back="".join(back), mid="".join(mid), fg="".join(fg))
 
@@ -217,12 +228,20 @@ def lift_layers() -> dict:
                         for t in np.linspace(0, 2 * np.pi, 13)[:-1]],
                        width=3.2, closed=True, seed=f"btno{i}", wobble=0.4))
     mid.append(_glint(1296, 990, 13, "btnglint"))
+    for i in range(6):
+        by = 820 + i * 92
+        mid.append(ink([(1228, by - 10), (1236, by - 16), (1236, by + 14)],
+                       width=5.0, seed=f"bnum{i}", color=P["cream"], wobble=0.3))
+    mid.append(_interphone(1268, 640, "phone"))
+    mid.append(_ad_frame(250, 420, 240, 320, "ad"))
+    mid.append(_vent(600, 60, 300, 110, "vent"))
 
     fg.append(jitter_poly([(0, 1600), (SET_W, 1600), (SET_W, SET_H), (0, SET_H)],
                           P["cobalt"], amp=1.8, seed="liftfloor", smooth=False))
     fg.append(jitter_poly([(420, 1600), (1080, 1600), (1240, SET_H), (260, SET_H)],
                           P["skin_light"], amp=2.4, seed="liftpatch", smooth=False))
     fg.append(course_lines(0, 1600, SET_W, 400, rows=3, width=2.2, seed="lifttile"))
+    fg.append(_mat(480, 1690, 540, 150, "liftmat"))
     fg.append(ink([(0, 1600), (SET_W, 1600)], width=5.0, seed="liftfloorline",
                   wobble=0.8))
     # door frame edges, nearest the camera
@@ -235,3 +254,156 @@ def lift_layers() -> dict:
                       width=5.0, closed=True, seed=f"jambo{sx}", wobble=0.7,
                       smooth=False))
     return dict(back="".join(back), mid="".join(mid), fg="".join(fg))
+
+
+# =============================================================================
+# Set dressing. Density is what separates a stage from a place.
+# =============================================================================
+def _scribble(x, y, w, n, seed, width=2.0):
+    """Writing read from across a room: marks, not letters."""
+    g = np.random.default_rng(abs(hash(seed)) % 9999)
+    o = []
+    for i in range(n):
+        ln = w * g.uniform(0.45, 1.0)
+        yy = y + i * (width * 3.2)
+        o.append(ink([(x, yy), (x + ln, yy + g.normal(0, 1.2))],
+                     width=width, seed=f"{seed}:{i}", wobble=0.4,
+                     taper=(0.04, 0.04)))
+    return "".join(o)
+
+
+def _notice(x, y, w, h, seed, tone=None):
+    o = [jitter_poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
+                     tone or P["cream"], amp=1.2, seed=seed + ":p", smooth=False)]
+    o.append(_scribble(x + w * 0.12, y + h * 0.22, w * 0.72,
+                       max(2, int(h / 26)), seed + ":s", 2.2))
+    o.append(ink([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], width=3.0,
+                 closed=True, seed=seed + ":o", wobble=0.5, smooth=False))
+    return "".join(o)
+
+
+def _board(x, y, w, h, seed):
+    """Notice board: every Korean lobby has one, always too full."""
+    o = [jitter_poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
+                     "#6b5a3c", amp=1.4, seed=seed + ":bg", smooth=False)]
+    g = np.random.default_rng(21)
+    for i in range(6):
+        px = x + 16 + (i % 3) * (w - 40) / 3
+        py = y + 18 + (i // 3) * (h - 44) / 2
+        o.append(_notice(px, py, (w - 56) / 3, (h - 60) / 2, f"{seed}:n{i}",
+                         P["cream"] if i % 2 else "#d8c9a4"))
+        o.append(f'<circle cx="{px + (w-56)/6:.0f}" cy="{py + 7:.0f}" r="5" '
+                 f'fill="{P["gold"]}"/>')
+    o.append(ink([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], width=6.0,
+                 closed=True, seed=seed + ":o", wobble=0.6, smooth=False))
+    _ = g
+    return "".join(o)
+
+
+def _mailboxes(x, y, w, h, cols, rows, seed):
+    o = [jitter_poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
+                     P["violet"], amp=1.2, seed=seed + ":bg", smooth=False)]
+    cw, ch = w / cols, h / rows
+    for r in range(rows):
+        for cc in range(cols):
+            bx, by = x + cc * cw, y + r * ch
+            o.append(jitter_poly([(bx + 4, by + 4), (bx + cw - 4, by + 4),
+                                  (bx + cw - 4, by + ch - 4), (bx + 4, by + ch - 4)],
+                                 "#4a4470", amp=0.8, seed=f"{seed}:c{r}{cc}",
+                                 smooth=False))
+            o.append(ink([(bx + 10, by + ch - 14), (bx + cw - 10, by + ch - 14)],
+                         width=2.6, seed=f"{seed}:slot{r}{cc}", wobble=0.3))
+            o.append(f'<circle cx="{bx + cw - 16:.0f}" cy="{by + 16:.0f}" r="4" '
+                     f'fill="{P["gold"]}"/>')
+            o.append(ink([(bx + 4, by + 4), (bx + cw - 4, by + 4),
+                          (bx + cw - 4, by + ch - 4), (bx + 4, by + ch - 4)],
+                         width=2.6, closed=True, seed=f"{seed}:o{r}{cc}",
+                         wobble=0.4, smooth=False))
+    o.append(ink([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], width=5.0,
+                 closed=True, seed=seed + ":out", wobble=0.6, smooth=False))
+    return "".join(o)
+
+
+def _extinguisher(x, y, s, seed):
+    o = [jitter_poly([(x - 30 * s, y - 86 * s), (x + 30 * s, y - 86 * s),
+                      (x + 34 * s, y + 70 * s), (x - 34 * s, y + 70 * s)],
+                     "#9e3a2e", amp=1.2, seed=seed + ":body", smooth=False)]
+    o.append(jitter_poly([(x - 12 * s, y - 118 * s), (x + 12 * s, y - 118 * s),
+                          (x + 14 * s, y - 86 * s), (x - 14 * s, y - 86 * s)],
+                         INK, amp=0.8, seed=seed + ":neck", smooth=False))
+    o.append(ink([(x - 10 * s, y - 118 * s), (x + 34 * s, y - 128 * s)], width=5.0,
+                 seed=seed + ":lever", wobble=0.4))
+    o.append(jitter_poly([(x - 24 * s, y - 40 * s), (x + 24 * s, y - 40 * s),
+                          (x + 24 * s, y + 6 * s), (x - 24 * s, y + 6 * s)],
+                         P["cream"], amp=0.8, seed=seed + ":lab", smooth=False))
+    o.append(_scribble(x - 18 * s, y - 30 * s, 34 * s, 3, seed + ":ls", 2.0))
+    o.append(ink([(x - 30 * s, y - 86 * s), (x + 30 * s, y - 86 * s),
+                  (x + 34 * s, y + 70 * s), (x - 34 * s, y + 70 * s)], width=5.0,
+                 closed=True, seed=seed + ":o", wobble=0.6, smooth=False))
+    return "".join(o)
+
+
+def _mat(x, y, w, h, seed):
+    o = [jitter_poly([(x, y), (x + w, y), (x + w + h * 0.3, y + h),
+                      (x - h * 0.3, y + h)], "#3a3450", amp=2.0,
+                     seed=seed + ":m", smooth=False)]
+    for i in range(7):
+        u = (i + 0.5) / 7
+        o.append(ink([(x + w * u, y + 8), (x + w * u + (u - 0.5) * h * 0.6, y + h - 8)],
+                     width=2.2, seed=f"{seed}:r{i}", wobble=0.5))
+    o.append(ink([(x, y), (x + w, y), (x + w + h * 0.3, y + h), (x - h * 0.3, y + h)],
+                 width=4.0, closed=True, seed=seed + ":o", wobble=0.7, smooth=False))
+    return "".join(o)
+
+
+def _ceiling_lights(seed):
+    o = []
+    for i in range(3):
+        x = 230 + i * 520
+        o.append(jitter_poly([(x, 60), (x + 300, 60), (x + 282, 136), (x + 18, 136)],
+                             P["cream"], amp=1.2, seed=f"{seed}:l{i}", smooth=False))
+        o.append(_glint(x + 150, 98, 18, f"{seed}:g{i}"))
+        o.append(ink([(x, 60), (x + 300, 60), (x + 282, 136), (x + 18, 136)],
+                     width=4.4, closed=True, seed=f"{seed}:o{i}", wobble=0.6,
+                     smooth=False))
+    return "".join(o)
+
+
+def _vent(x, y, w, h, seed):
+    o = [jitter_poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
+                     P["violet"], amp=1.0, seed=seed + ":v", smooth=False)]
+    for i in range(6):
+        yy = y + h * (i + 1) / 7
+        o.append(ink([(x + 10, yy), (x + w - 10, yy)], width=3.0,
+                     seed=f"{seed}:s{i}", wobble=0.3))
+    o.append(ink([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], width=4.0,
+                 closed=True, seed=seed + ":o", wobble=0.5, smooth=False))
+    return "".join(o)
+
+
+def _interphone(x, y, seed):
+    o = [jitter_poly([(x - 46, y - 60), (x + 46, y - 60), (x + 46, y + 60),
+                      (x - 46, y + 60)], "#9e3a2e", amp=1.0, seed=seed + ":b",
+                     smooth=False)]
+    o.append(dots(x, y - 20, 26, 12, n=18, r=2.4, seed=seed + ":grille", color=INK))
+    o.append(jitter_poly([(x - 18, y + 14), (x + 18, y + 14), (x + 18, y + 44),
+                          (x - 18, y + 44)], P["gold"], amp=0.6, seed=seed + ":btn",
+                         smooth=False))
+    o.append(ink([(x - 46, y - 60), (x + 46, y - 60), (x + 46, y + 60), (x - 46, y + 60)],
+                 width=4.0, closed=True, seed=seed + ":o", wobble=0.5, smooth=False))
+    return "".join(o)
+
+
+def _ad_frame(x, y, w, h, seed):
+    o = [jitter_poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
+                     P["cream"], amp=1.2, seed=seed + ":p", smooth=False)]
+    o.append(jitter_poly([(x + 18, y + 18), (x + w - 18, y + 18),
+                          (x + w - 18, y + h * 0.52), (x + 18, y + h * 0.52)],
+                         P["gold"], amp=1.0, seed=seed + ":img", smooth=False))
+    o.append(ink([(x + 40, y + h * 0.42), (x + w * 0.4, y + h * 0.2),
+                  (x + w - 40, y + h * 0.46)], width=4.0, seed=seed + ":hill",
+                 wobble=0.6))
+    o.append(_scribble(x + 30, y + h * 0.62, w - 80, 4, seed + ":s", 3.0))
+    o.append(ink([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], width=5.0,
+                 closed=True, seed=seed + ":o", wobble=0.6, smooth=False))
+    return "".join(o)

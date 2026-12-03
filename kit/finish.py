@@ -39,7 +39,7 @@ def finish(img: Image.Image, t: float = 0.0, grain: float = 2.3,
     # 1. soften the ink by about a pixel
     img = img.filter(ImageFilter.GaussianBlur(1.0))
     # 2. unsharp (radius 5, 60%) -> faint pale rim beside every stroke
-    img = img.filter(ImageFilter.UnsharpMask(radius=5, percent=42, threshold=3))
+    img = img.filter(ImageFilter.UnsharpMask(radius=4, percent=34, threshold=6))
 
     a = np.asarray(img, np.float32) / 255.0
     h, w, _ = a.shape

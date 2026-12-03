@@ -49,10 +49,10 @@ b = [tx(54, 62, "ELEVATOR — 디자인 시트", 34),
 
 # locked palette
 b.append(tx(54, 150, "고정 팔레트 — 이 5색과 피부 음영 2톤 외에는 쓰지 않음", 20, 700, "#6b4a3a"))
-chips = [("cobalt", "#2b3fa8", "블루"), ("skin", "#f0705c", "피부 (캐스트 전원)"),
-         ("cream", "#f2e6c9", "페일"), ("gold", "#e0a22c", "악센트"),
-         ("green", "#2f6f4f", "악센트")]
-for i, (k, hexv, ko) in enumerate(chips):
+chips = [("cobalt", "블루"), ("skin", "피부 (캐스트 전원)"), ("cream", "페일"),
+         ("gold", "악센트"), ("green", "악센트")]
+for i, (k, ko) in enumerate(chips):
+    hexv = P[k]
     x = 54 + i * 196
     b.append(jitter_poly([(x, 168), (x + 176, 168), (x + 176, 236), (x, 236)],
                          P[k], amp=1.4, seed=f"chip{k}", smooth=False))
@@ -60,9 +60,9 @@ for i, (k, hexv, ko) in enumerate(chips):
                  closed=True, seed=f"chipo{k}", wobble=0.5, smooth=False))
     b.append(tx(x, 258, hexv, 17, 700))
     b.append(tx(x, 280, ko, 16, 500, "#6b4a3a"))
-for i, (k, hexv, ko) in enumerate((("skin_shade", "#bf4440", "그늘"),
-                                   ("skin_light", "#ff9d86", "광"),
-                                   ("lilac", "#ded0ea", "흰자 전용"))):
+for i, (k, ko) in enumerate((("skin_shade", "그늘"), ("skin_light", "광"),
+                             ("lilac", "흰자 전용"))):
+    hexv = P[k]
     x = 54 + i * 130
     b.append(jitter_poly([(x, 300), (x + 112, 300), (x + 112, 340), (x, 340)],
                          P[k], amp=1.0, seed=f"d{k}", smooth=False))
@@ -78,9 +78,9 @@ b.append(sangja_body(540, 676, 0.54, seed="Bb"))
 b.append(sangja_head(540, 540, 0.52, "neutral", "Bh"))
 b.append(ajumma_body(876, 682, 0.52, seed="Cb"))
 b.append(ajumma_head(876, 556, 0.50, "neutral", "Ch"))
-for x, nm, note in ((210, "어깨", "거구 · 각진 턱 · 각진 스포츠머리 · 이어버드"),
-                    (540, "상자", "마름 · 긴 코 · 동그란 안경 · 헝클어진 머리"),
-                    (872, "아주머니", "작고 둥금 · 뽀글파마 · 이중 턱")):
+for x, nm, note in ((206, "어깨", "거구 · 각진 턱 · 스포츠머리 · 이어버드 · 휴대폰"),
+                    (540, "상자", "마름 · 긴 코 · 동그란 안경 · 택배 상자"),
+                    (876, "아주머니", "작고 둥금 · 뽀글파마 · 등산 모자 · 토시")):
     b.append(tx(x, 820, nm, 24, 800, "#3d2219", "middle"))
     for j, line in enumerate(note.split(" · ")):
         b.append(tx(x, 846 + j * 20, line, 15, 500, "#6b4a3a", "middle"))

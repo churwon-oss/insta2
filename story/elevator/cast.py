@@ -27,7 +27,7 @@ def _blush(cx, cy, rx, ry, seed):
     pts = [(cx + np.cos(a) * rx * (1 + 0.07 * np.sin(a * 3)),
             cy + np.sin(a) * ry * (1 + 0.07 * np.cos(a * 2)))
            for a in np.linspace(0, 2 * np.pi, 15)[:-1]]
-    return jitter_poly(pts, P["skin_shade"], amp=1.6, seed=seed, alpha=0.62)
+    return jitter_poly(pts, P["skin_shade"], amp=2.6, seed=seed, alpha=0.5)
 
 
 def _nose_wedge(cx, cy, w, h, seed):
@@ -263,6 +263,12 @@ def _ajumma_body(cx, cy, s=1.0, seed="ajb"):
     seg, _ = _arm(cx - 108 * s, cy - 54 * s, 1.72, 84 * s, 1.52, 76 * s, 26 * s,
                   "#1f4d37", seed + ":aL", P, hand_s=0.46 * s, shade=True)
     o.append(seg)
+    o.append(jitter_poly(S((-146, 30), (-96, 28), (-92, 96), (-142, 98)),
+                         P["cream"], amp=1.2, seed=seed + ":sleeveL", smooth=False))
+    o.append(dash_row(cx - 142 * s, cy + 62 * s, cx - 96 * s, cy + 60 * s,
+                      n=4, length=10 * s, width=2.0, seed=seed + ":slvband"))
+    o.append(ink(S((-146, 30), (-96, 28), (-92, 96), (-142, 98)), width=5.0,
+                 closed=True, seed=seed + ":sleeveLo", wobble=0.6, smooth=False))
 
     coat = S((-116, -70), (-60, -102), (62, -102), (118, -68), (104, 140), (-100, 142))
     o.append(jitter_poly(coat, P["green"], amp=1.8, seed=seed + ":coat"))
@@ -425,6 +431,14 @@ def _ajumma_head(cx, cy, s=1.0, expr="neutral", seed="aj") -> str:
         o.append(jitter_poly([(px + np.cos(t) * r, py + np.sin(t) * r)
                               for t in np.linspace(0, 2 * np.pi, 9)[:-1]],
                              INK, amp=1.0, seed=f"{seed}:curl{i}"))
+    # a hiking visor, worn indoors, straight off any Korean apartment lobby
+    vis = S((-108, -72), (-44, -100), (36, -100), (100, -70), (110, -50), (-114, -52))
+    o.append(jitter_poly(vis, P["gold"], amp=1.6, seed=seed + ":visor"))
+    o.append(jitter_poly(S((-114, -52), (110, -50), (100, -38), (-106, -40)),
+                         "#a8761f", amp=1.2, seed=seed + ":visorsh", smooth=False))
+    o.append(dash_row(cx - 88 * s, cy - 80 * s, cx + 86 * s, cy - 80 * s,
+                      n=10, length=9 * s, width=2.0, seed=seed + ":visorband"))
+    o.append(ink(vis, width=6.5, closed=True, seed=seed + ":visoro", wobble=0.7))
     o.append(eye(cx - 34 * s, cy - 4 * s, 40 * s, 22 * s, P, expr=expr,
                  seed=seed + ":eL"))
     o.append(eye(cx + 32 * s, cy - 6 * s, 40 * s, 22 * s, P, expr=expr, flip=True,
@@ -466,7 +480,20 @@ def cardboard_box(cx, cy, w, h, seed="box") -> str:
     o.append(ink([(cx - half_w, cy - half_h + h * 0.22),
                   (cx + half_w, cy - half_h + h * 0.22)], width=3.0,
                  seed=seed + ":lidline", wobble=0.6))
-    o.append(ticks(cx - half_w * 0.7, cy + half_h * 0.5, cx + half_w * 0.7,
+    # a delivery label, drawn not typed
+    lw, lh = w * 0.3, h * 0.26
+    lx, ly = cx + w * 0.22, cy + h * 0.16
+    o.append(jitter_poly([(lx - lw / 2, ly - lh / 2), (lx + lw / 2, ly - lh / 2),
+                          (lx + lw / 2, ly + lh / 2), (lx - lw / 2, ly + lh / 2)],
+                         P["cream"], amp=0.8, seed=seed + ":lab", smooth=False))
+    for i in range(3):
+        o.append(ink([(lx - lw * 0.36, ly - lh * 0.22 + i * lh * 0.26),
+                      (lx + lw * 0.3, ly - lh * 0.24 + i * lh * 0.26)],
+                     width=2.0, seed=f"{seed}:labln{i}", wobble=0.5))
+    o.append(ink([(lx - lw / 2, ly - lh / 2), (lx + lw / 2, ly - lh / 2),
+                  (lx + lw / 2, ly + lh / 2), (lx - lw / 2, ly + lh / 2)],
+                 width=2.6, closed=True, seed=seed + ":labo", wobble=0.4, smooth=False))
+    o.append(ticks(cx - half_w * 0.7, cy + half_h * 0.5, cx + half_w * 0.1,
                    cy + half_h * 0.55, n=8, length=5, width=1.3,
                    seed=seed + ":grain", jitter=6))
     o.append(ink(face, width=4.4, closed=True, seed=seed + ":o",
