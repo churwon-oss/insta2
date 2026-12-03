@@ -39,7 +39,7 @@ def finish(img: Image.Image, t: float = 0.0, grain: float = 2.3,
     # 1. soften the ink by about a pixel
     img = img.filter(ImageFilter.GaussianBlur(1.0))
     # 2. unsharp (radius 5, 60%) -> faint pale rim beside every stroke
-    img = img.filter(ImageFilter.UnsharpMask(radius=5, percent=60, threshold=0))
+    img = img.filter(ImageFilter.UnsharpMask(radius=5, percent=42, threshold=3))
 
     a = np.asarray(img, np.float32) / 255.0
     h, w, _ = a.shape
@@ -60,8 +60,8 @@ def finish(img: Image.Image, t: float = 0.0, grain: float = 2.3,
 
     # 5. gentle bloom off the brightest areas
     lum = a @ np.float32([0.299, 0.587, 0.114])
-    bright = np.clip((lum - 0.70) / 0.30, 0, 1)[..., None] * a
-    a = np.clip(a + _blur(bright, 20.0) * 0.17, 0.0, 1.0)
+    bright = np.clip((lum - 0.82) / 0.18, 0, 1)[..., None] * a
+    a = np.clip(a + _blur(bright, 20.0) * 0.07, 0.0, 1.0)
 
     # 6. warm tone + 7. blacks lifted to deep brown
     a *= np.float32([1.035, 0.998, 0.945])

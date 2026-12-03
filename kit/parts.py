@@ -38,27 +38,26 @@ def eye(cx, cy, w=46.0, h=30.0, pal=None, expr="neutral", flip=False,
     out.append(jitter_poly(ball, white, amp=1.0, seed=seed + ":white"))
 
     # pupil: small, pinprick on shock, small on anger
-    pr = {"neutral": 0.30, "anger": 0.19, "smug": 0.24,
-          "shock": 0.14, "grief": 0.26}.get(expr, 0.30) * w
+    pr = {"neutral": 0.42, "anger": 0.26, "smug": 0.33,
+          "shock": 0.17, "grief": 0.36}.get(expr, 0.42) * w
     px = cx + s * (w * (0.16 if expr == "smug" else 0.04))
     py = cy + (-hh * 0.22 if expr == "smug" else 0.0)
-    out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{pr:.1f}" fill="{INK}"/>')
-    out.append(f'<circle cx="{px - pr*0.3:.1f}" cy="{py - pr*0.35:.1f}" '
-               f'r="{max(pr*0.22,1.0):.1f}" fill="#f5ead6" fill-opacity="0.85"/>')
+    out.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{pr*0.82:.1f}" '
+               f'ry="{pr*1.12:.1f}" fill="{INK}"/>')
 
     # thick lash line along the top, heavier at the outer corner
     lash = [(cx - w * 0.54, cy + 1), (cx - w * 0.2, cy - hh * 0.52),
             (cx + w * 0.22, cy - hh * 0.48), (cx + w * 0.55, cy + 1)]
-    out.append(ink(lash, width=7.0, pressure=[0.5, 1.25, 1.0, 0.45],
+    out.append(ink(lash, width=12.0, pressure=[0.5, 1.25, 1.0, 0.45],
                    seed=seed + ":lash", wobble=0.5, taper=(0.12, 0.18)))
     # hooded lid: a fold riding above the lash
     fold = [(cx - w * 0.5, cy - hh * 0.34), (cx - w * 0.1, cy - hh * 0.95),
             (cx + w * 0.3, cy - hh * 0.86), (cx + w * 0.56, cy - hh * 0.3)]
-    out.append(ink(fold, width=3.0, seed=seed + ":fold", wobble=0.7))
+    out.append(ink(fold, width=5.0, seed=seed + ":fold", wobble=0.7))
     # lower lid, thinner
     out.append(ink([(cx - w * 0.42, cy + hh * 0.42), (cx, cy + hh * 0.58),
                     (cx + w * 0.44, cy + hh * 0.36)],
-                   width=2.1, seed=seed + ":low", wobble=0.5))
+                   width=4.0, seed=seed + ":low", wobble=0.5))
     # stacked bags under the eye
     for i in range(2):
         yy = cy + hh * 0.58 + 7 + i * 7
@@ -68,18 +67,18 @@ def eye(cx, cy, w=46.0, h=30.0, pal=None, expr="neutral", flip=False,
     if expr == "anger":
         out.append(ink([(cx - w * 0.6, cy - hh * 0.6), (cx + w * 0.1, cy - hh * 1.25),
                         (cx + w * 0.62, cy - hh * 1.05)],
-                       width=11.0, pressure=[0.55, 1.2, 0.8], seed=seed + ":brow",
+                       width=13.0, pressure=[0.55, 1.2, 0.8], seed=seed + ":brow",
                        wobble=0.6, taper=(0.1, 0.22)))
         out.append(ticks(cx - w * 0.2, cy - hh * 1.5, cx + w * 0.2, cy - hh * 1.6,
                          n=3, length=9, width=2.0, seed=seed + ":furrow"))
     elif expr == "shock":
         out.append(ink([(cx - w * 0.62, cy - hh * 0.95), (cx, cy - hh * 1.35),
                         (cx + w * 0.64, cy - hh * 0.9)],
-                       width=8.0, seed=seed + ":brow", wobble=0.6))
+                       width=9.0, seed=seed + ":brow", wobble=0.6))
     elif expr == "grief":
         out.append(ink([(cx - w * 0.6, cy - hh * 1.3), (cx, cy - hh * 0.95),
                         (cx + w * 0.6, cy - hh * 1.25)],
-                       width=9.0, seed=seed + ":brow", wobble=0.6))
+                       width=9.5, seed=seed + ":brow", wobble=0.6))
     else:
         out.append(ink([(cx - w * 0.6, cy - hh * 1.15), (cx, cy - hh * 1.3),
                         (cx + w * 0.62, cy - hh * 1.05)],
@@ -97,17 +96,18 @@ def mouth(cx, cy, w=120.0, drop=0.0, pal=None, grin=False, tongue=True,
     """Fully drawn open mouth: lip rim, dark interior, tongue, both rows of
     teeth one by one, gums on a grin. drop 0 = closed, 1 = jaw fully down."""
     pal = pal or {}
-    dark = "#2a0f0c"
-    gum = pal.get("gum", "#b8474f")
-    tong = pal.get("tongue", "#d4606a")
-    tooth = pal.get("tooth", "#f2e6cf")
+    dark = pal.get("mouth_dark", "#3a140f")
+    gum = pal.get("gum", "#8f4038")
+    tong = pal.get("tongue", "#ab4c38")
+    tooth = pal.get("tooth", "#d8c07a")
+    tooth_deep = pal.get("tooth_deep", "#a8873f")
     g = rng_for(seed)
     out = []
 
     if drop <= 0.02:
         out.append(ink([(cx - w / 2, cy), (cx - w * 0.15, cy + 4), (cx + w * 0.18, cy + 3),
                         (cx + w / 2, cy - 2)],
-                       width=6.5, pressure=[0.6, 1.2, 1.05, 0.5], seed=seed + ":seam",
+                       width=12.0, pressure=[0.6, 1.2, 1.05, 0.5], seed=seed + ":seam",
                        wobble=0.6, taper=(0.14, 0.2)))
         return "".join(out)
 
@@ -134,8 +134,11 @@ def mouth(cx, cy, w=120.0, drop=0.0, pal=None, grin=False, tongue=True,
         out.append(jitter_poly([(x + 1, top), (x + tw - 1, top),
                                 (x + tw - 1.5, bot), (x + 1.5, bot)],
                                tooth, amp=0.7, seed=f"{seed}:ut{i}", samples=6))
+        out.append(jitter_poly([(x + 2, bot - tw * 0.34), (x + tw - 2, bot - tw * 0.34),
+                                (x + tw - 1.5, bot), (x + 1.5, bot)],
+                               tooth_deep, amp=0.5, seed=f"{seed}:ud{i}", samples=5))
         out.append(ink([(x + tw, top + 1), (x + tw - 0.6, bot - 1)],
-                       width=1.5, seed=f"{seed}:us{i}", wobble=0.2))
+                       width=2.6, seed=f"{seed}:us{i}", wobble=0.2))
     # lower row, only once the jaw is really down
     if drop > 0.45:
         n_lo = 6
@@ -155,7 +158,7 @@ def mouth(cx, cy, w=120.0, drop=0.0, pal=None, grin=False, tongue=True,
                        width=1.7, seed=seed + ":tgroove"))
 
     # lip rim, drawn over everything
-    out.append(ink(cav, width=6.0, pressure=[0.7, 1.15, 1.1, 0.7, 1.0, 0.9],
+    out.append(ink(cav, width=11.0, pressure=[0.7, 1.15, 1.1, 0.7, 1.0, 0.9],
                    closed=True, seed=seed + ":rim", wobble=0.7))
     out.append(ink([(cx - w * 0.52, cy - 5), (cx - w * 0.58, cy + h * 0.1)],
                    width=2.0, seed=seed + ":cL", wobble=0.4))

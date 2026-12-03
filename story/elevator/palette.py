@@ -1,22 +1,26 @@
-"""Locked palette for ELEVATOR. Five colours, chosen from this story's world,
-and nothing else. Skin is one warm tone for the whole cast."""
+"""Locked palette for ELEVATOR, measured off the reference frames.
+
+Sampled at pixel level: lit skin #ba84a2 (dusty mauve-pink, not salmon), its
+shade #b26e6e (warmer and redder, not cooler), ink #220c1e (plum-black, not
+sepia), mouth interior #ab4c38. The blues in the reference backgrounds sit
+around #183048-#303060, so the cobalt came down to match.
+"""
 
 PAL = dict(
-    cobalt="#2b3fa8",      # blue   -- cool room, every shadow
-    skin="#f0705c",        # warm skin, the WHOLE cast
-    cream="#f2e6c9",       # pale   -- lobby wall, daylight
-    gold="#e0a22c",        # accent -- buttons, floor indicator, the box
-    green="#2f6f4f",       # accent -- the lobby plant
+    cobalt="#2b3a6b",      # blue   -- cool room, every shadow
+    skin="#ba84a2",        # dusty mauve-pink, the WHOLE cast
+    cream="#e8dcc0",       # pale   -- lobby wall, daylight
+    gold="#d8a43c",        # accent -- buttons, floor indicator, the box
+    green="#3d6b52",       # accent -- the lobby plant
 
-    # derived from skin: one darker where something throws shade,
-    # one lighter where fat or bone catches light. nothing else.
-    skin_shade="#bf4440",
-    skin_light="#ff9d86",
+    skin_shade="#b26e6e",  # warmer and redder where something throws shade
+    skin_light="#d3a3ba",  # paler where fat or bone catches light
 
-    # fixed by the style, not by the story
-    lilac="#ded0ea",       # eye whites only
-    tooth="#f2e6cf",
-    gum="#b8474f",
-    tongue="#d4606a",
-    violet="#4a4b92",      # blue-violet shadow on cream
+    lilac="#dfe4ea",       # eye whites only
+    tooth="#d8c07a",       # gold-ivory, like the reference
+    tooth_deep="#a8873f",
+    gum="#8f4038",
+    tongue="#ab4c38",
+    mouth_dark="#3a140f",
+    violet="#3b3560",      # blue-violet shadow on cream
 )

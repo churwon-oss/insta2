@@ -21,6 +21,30 @@ def _light(points, seed):
     return jitter_poly(points, P["skin_light"], amp=1.0, seed=seed, smooth=False)
 
 
+def _blush(cx, cy, rx, ry, seed):
+    """The references put the warm tone on the cheeks as a soft rounded patch,
+    not as a hard split down the middle of the face."""
+    pts = [(cx + np.cos(a) * rx * (1 + 0.07 * np.sin(a * 3)),
+            cy + np.sin(a) * ry * (1 + 0.07 * np.cos(a * 2)))
+           for a in np.linspace(0, 2 * np.pi, 15)[:-1]]
+    return jitter_poly(pts, P["skin_shade"], amp=1.6, seed=seed, alpha=0.62)
+
+
+def _nose_wedge(cx, cy, w, h, seed):
+    """A big flat wedge in the warm tone with two black nostril commas."""
+    o = [jitter_poly([(cx, cy - h * 0.62), (cx + w * 0.42, cy + h * 0.22),
+                      (cx + w * 0.5, cy + h * 0.46), (cx, cy + h * 0.5),
+                      (cx - w * 0.5, cy + h * 0.46), (cx - w * 0.42, cy + h * 0.22)],
+                     P["skin_shade"], amp=1.8, seed=seed + ":wedge")]
+    for sx in (-1, 1):
+        o.append(jitter_poly([(cx + sx * w * 0.13, cy + h * 0.30),
+                              (cx + sx * w * 0.40, cy + h * 0.24),
+                              (cx + sx * w * 0.44, cy + h * 0.44),
+                              (cx + sx * w * 0.18, cy + h * 0.46)],
+                             INK, amp=1.0, seed=f"{seed}:nos{sx}"))
+    return "".join(o)
+
+
 def _hair_mass(cx, cy, s, pts, seed, scallop=0.0, n_sc=0):
     """A solid ink hair mass. scallop>0 adds tight curl bumps round the edge."""
     o = [jitter_poly(pts, INK, amp=1.6, seed=seed + ":mass")]
@@ -46,8 +70,8 @@ def _eokkae_head(cx, cy, s=1.0, expr="neutral", seed="eok") -> str:
               (62, 112), (-60, 114), (-98, 56), (-106, -8))
     o.append(jitter_poly(skull, P["skin"], amp=1.6, seed=seed + ":skull"))
     # hard diagonal shade down the left, the cool side of the room
-    o.append(_shade(S((-106, -8), (-84, -94), (-26, -103), (-20, 70), (-34, 112),
-                      (-60, 114), (-98, 56)), seed + ":sh"))
+    o.append(_blush(cx - 60 * s, cy + 26 * s, 38 * s, 30 * s, seed + ":bL"))
+    o.append(_blush(cx + 62 * s, cy + 22 * s, 38 * s, 30 * s, seed + ":bR"))
     # fat and bone catching the light: brow ridge and the top of the jaw slab
     o.append(_light(S((10, -58), (84, -52), (98, -14), (14, -22)), seed + ":li"))
     o.append(_light(S((40, 56), (96, 42), (84, 94), (44, 96)), seed + ":li2"))
@@ -64,7 +88,7 @@ def _eokkae_head(cx, cy, s=1.0, expr="neutral", seed="eok") -> str:
     for sx in (-1, 1):
         ear = S((sx * 100, -28), (sx * 124, -20), (sx * 126, 14), (sx * 102, 22))
         o.append(jitter_poly(ear, P["skin"], amp=1.0, seed=f"{seed}:ear{sx}"))
-        o.append(ink(ear, width=3.2, closed=True, seed=f"{seed}:earo{sx}", wobble=0.5))
+        o.append(ink(ear, width=6.5, closed=True, seed=f"{seed}:earo{sx}", wobble=0.5))
         o.append(ink(S((sx * 108, -16), (sx * 114, 2), (sx * 106, 12)), width=2.0,
                      seed=f"{seed}:earin{sx}", wobble=0.4))
     o.append(jitter_poly(S((104, -8), (122, -4), (124, 18), (106, 20)),
@@ -78,28 +102,31 @@ def _eokkae_head(cx, cy, s=1.0, expr="neutral", seed="eok") -> str:
     o.append(eye(cx + 31 * s, cy - 8 * s, 38 * s, 22 * s, P, expr=expr, flip=True,
                  seed=seed + ":eR"))
     # flat wide nose
-    o.append(ink(S((-6, 4), (-16, 30), (-2, 40), (22, 38), (26, 16)),
-                 width=4.0, seed=seed + ":nose", wobble=0.6))
-    o.append(dots(cx + 4 * s, cy + 40 * s, 22 * s, 5 * s, n=7, r=1.6 * s,
-                  seed=seed + ":nostril"))
+    o.append(_nose_wedge(cx + 2 * s, cy + 22 * s, 56 * s, 62 * s, seed + ":nose"))
 
     drop = {"shock": 0.85, "anger": 0.5, "neutral": 0.0, "smug": 0.0, "blink": 0.0}.get(expr, 0.0)
     o.append(mouth(cx + 2 * s, cy + 62 * s, 96 * s, drop=drop, pal=P,
                    grin=(expr == "smug"), seed=seed + ":mouth"))
 
     # age and weight as structure: nose-to-jowl folds, jowls, second chin
-    o.append(ink(S((-26, 30), (-40, 66), (-30, 92)), width=3.0,
+    o.append(ink(S((-26, 30), (-40, 66), (-30, 92)), width=5.5,
                  seed=seed + ":foldL", wobble=0.7))
-    o.append(ink(S((34, 30), (50, 66), (40, 92)), width=3.0,
+    o.append(ink(S((34, 30), (50, 66), (40, 92)), width=5.5,
                  seed=seed + ":foldR", wobble=0.7))
-    o.append(ink(S((-52, 100), (0, 122), (54, 98)), width=2.6,
+    o.append(ink(S((-52, 100), (0, 122), (54, 98)), width=4.8,
                  seed=seed + ":chin2", wobble=0.6))
-    o.append(ink(S((-66, 58), (-78, 92)), width=2.6, seed=seed + ":jowlL", wobble=0.6))
-    o.append(ink(S((70, 56), (84, 90)), width=2.6, seed=seed + ":jowlR", wobble=0.6))
+    o.append(ink(S((-66, 58), (-78, 92)), width=4.8, seed=seed + ":jowlL", wobble=0.6))
+    o.append(ink(S((70, 56), (84, 90)), width=4.8, seed=seed + ":jowlR", wobble=0.6))
     # stubble: bristles, never hatching
-    o.append(ticks(cx - 60 * s, cy + 78 * s, cx + 62 * s, cy + 80 * s,
-                   n=22, length=5 * s, width=1.4, seed=seed + ":stub", jitter=12))
-    o.append(ink(skull, width=4.6, closed=True, seed=seed + ":out", wobble=0.8))
+    o.append(ticks(cx - 68 * s, cy + 80 * s, cx + 70 * s, cy + 82 * s,
+                   n=42, length=8 * s, width=2.0, seed=seed + ":stub", jitter=18))
+    o.append(ticks(cx - 72 * s, cy - 40 * s, cx - 44 * s, cy + 30 * s,
+                   n=16, length=8 * s, width=1.9, seed=seed + ":tkL", jitter=14))
+    o.append(ticks(cx + 50 * s, cy - 42 * s, cx + 78 * s, cy + 28 * s,
+                   n=16, length=8 * s, width=1.9, seed=seed + ":tkR", jitter=14))
+    o.append(ticks(cx - 26 * s, cy - 62 * s, cx + 30 * s, cy - 58 * s,
+                   n=12, length=7 * s, width=1.8, seed=seed + ":tkF", jitter=10))
+    o.append(ink(skull, width=11.5, closed=True, seed=seed + ":out", wobble=0.8))
     return "".join(o)
 
 
@@ -166,7 +193,7 @@ def _eokkae_body(cx, cy, s=1.0, seed="eokb", arm_l=None, arm_r=None):
                       n=14, length=11 * s, width=2.2, seed=seed + ":hem"))
     o.append(ink(S((-50, -104), (0, -70), (50, -106)), width=4.4,
                  seed=seed + ":collar", wobble=0.6))
-    o.append(ink(coat, width=5.2, closed=True, seed=seed + ":out", wobble=0.9))
+    o.append(ink(coat, width=12.0, closed=True, seed=seed + ":out", wobble=0.9))
 
     seg, wrist = _arm(cx + 150 * s, cy - 52 * s, a1r, 104 * s, a2r, 92 * s, 30 * s,
                       P["cobalt"], seed + ":aR", P, hand_s=0.0)
@@ -211,7 +238,7 @@ def _sangja_body(cx, cy, s=1.0, seed="sangb", box=True):
     for i in range(4):
         o.append(f'<circle cx="{cx:.1f}" cy="{cy + (-40 + i * 50) * s:.1f}" '
                  f'r="{5 * s:.1f}" fill="{INK}"/>')
-    o.append(ink(torso, width=4.6, closed=True, seed=seed + ":out", wobble=0.8))
+    o.append(ink(torso, width=11.5, closed=True, seed=seed + ":out", wobble=0.8))
 
     # both arms clamped round the box
     seg, _ = _arm(cx - 72 * s, cy - 70 * s, 1.22, 92 * s, 0.16, 86 * s, 22 * s,
@@ -252,7 +279,7 @@ def _ajumma_body(cx, cy, s=1.0, seed="ajb"):
         o.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{2.8*s:.1f}" fill="{P["gold"]}"/>')
     o.append(ink(S((-38, -96), (0, -64), (40, -96)), width=4.0,
                  seed=seed + ":collar", wobble=0.6))
-    o.append(ink(coat, width=5.0, closed=True, seed=seed + ":out", wobble=0.9))
+    o.append(ink(coat, width=11.5, closed=True, seed=seed + ":out", wobble=0.9))
 
     seg, wrist = _arm(cx + 108 * s, cy - 52 * s, 1.30, 84 * s, 1.46, 72 * s, 26 * s,
                       P["green"], seed + ":aR", P, hand_s=0.0)
@@ -305,8 +332,8 @@ def _sangja_head(cx, cy, s=1.0, expr="neutral", seed="sang") -> str:
     skull = S((-58, -96), (0, -112), (60, -94), (68, -12), (54, 56),
               (24, 96), (-20, 98), (-52, 52), (-64, -10))
     o.append(jitter_poly(skull, P["skin"], amp=1.5, seed=seed + ":skull"))
-    o.append(_shade(S((-64, -10), (-58, -96), (-14, -106), (-6, 98), (-20, 98),
-                      (-52, 52)), seed + ":sh"))
+    o.append(_blush(cx - 44 * s, cy + 34 * s, 26 * s, 22 * s, seed + ":bL"))
+    o.append(_blush(cx + 44 * s, cy + 30 * s, 26 * s, 22 * s, seed + ":bR"))
     o.append(_light(S((14, -70), (56, -58), (62, -20), (18, -34)), seed + ":li"))
 
     # a messy mop, not horns: one ink mass with a barbed upper edge
@@ -335,29 +362,33 @@ def _sangja_head(cx, cy, s=1.0, expr="neutral", seed="sang") -> str:
                  f'fill="{P["lilac"]}" fill-opacity="0.34"/>')
         o.append(ink([(cx + sx * 26 * s + np.cos(t) * r, cy - 19 * s + np.sin(t) * r)
                       for t in np.linspace(0, 2 * np.pi, 15)[:-1]],
-                     width=5.4, closed=True, seed=f"{seed}:gl{sx}", wobble=0.45))
+                     width=10.5, closed=True, seed=f"{seed}:gl{sx}", wobble=0.45))
         o.append(ink(S((sx * 60, -22), (sx * 68, -26)), width=4.0,
                      seed=f"{seed}:temple{sx}", wobble=0.3))
         # one sparkle glint on the lens
         o.append(ink(S((sx * 26 - 16, -34), (sx * 26 - 4, -28)), width=3.0,
                      seed=f"{seed}:glint{sx}", color=P["cream"], wobble=0.2))
-    o.append(ink(S((-8, -20), (8, -20)), width=4.2, seed=seed + ":bridge"))
+    o.append(ink(S((-8, -20), (8, -20)), width=8.0, seed=seed + ":bridge"))
 
     # the long drooping nose
     o.append(jitter_poly(S((-4, -8), (10, 26), (14, 56), (0, 62), (-12, 40), (-14, 8)),
                          P["skin"], amp=1.0, seed=seed + ":nosef"))
     o.append(ink(S((-4, -8), (10, 26), (14, 56), (0, 62), (-12, 40)),
-                 width=4.0, seed=seed + ":nose", wobble=0.6))
+                 width=7.5, seed=seed + ":nose", wobble=0.6))
     o.append(dots(cx - 2 * s, cy + 60 * s, 12 * s, 4 * s, n=5, r=1.5 * s,
                   seed=seed + ":nostril"))
 
     drop = {"shock": 0.95, "anger": 0.4, "grief": 0.3}.get(expr, 0.0)
     o.append(mouth(cx, cy + 76 * s, 64 * s, drop=drop, pal=P, seed=seed + ":mouth"))
-    o.append(ink(S((-34, 44), (-42, 72)), width=2.4, seed=seed + ":foldL", wobble=0.6))
-    o.append(ink(S((30, 42), (40, 70)), width=2.4, seed=seed + ":foldR", wobble=0.6))
-    o.append(ticks(cx - 40 * s, cy + 84 * s, cx + 40 * s, cy + 86 * s,
-                   n=9, length=3.6 * s, width=1.1, seed=seed + ":pore", jitter=7))
-    o.append(ink(skull, width=4.2, closed=True, seed=seed + ":out", wobble=0.8))
+    o.append(ink(S((-34, 44), (-42, 72)), width=4.6, seed=seed + ":foldL", wobble=0.6))
+    o.append(ink(S((30, 42), (40, 70)), width=4.6, seed=seed + ":foldR", wobble=0.6))
+    o.append(ticks(cx - 46 * s, cy + 84 * s, cx + 46 * s, cy + 86 * s,
+                   n=24, length=7 * s, width=1.8, seed=seed + ":pore", jitter=13))
+    o.append(ticks(cx - 50 * s, cy + 6 * s, cx - 34 * s, cy + 50 * s,
+                   n=12, length=7 * s, width=1.7, seed=seed + ":tkL", jitter=11))
+    o.append(ticks(cx + 36 * s, cy + 4 * s, cx + 52 * s, cy + 48 * s,
+                   n=12, length=7 * s, width=1.7, seed=seed + ":tkR", jitter=11))
+    o.append(ink(skull, width=10.5, closed=True, seed=seed + ":out", wobble=0.8))
     return "".join(o)
 
 
@@ -370,8 +401,8 @@ def _ajumma_head(cx, cy, s=1.0, expr="neutral", seed="aj") -> str:
     skull = S((-88, -40), (-52, -82), (18, -88), (80, -58), (92, 6),
               (66, 72), (10, 94), (-48, 80), (-86, 24))
     o.append(jitter_poly(skull, P["skin"], amp=1.6, seed=seed + ":skull"))
-    o.append(_shade(S((-86, 24), (-88, -40), (-40, -78), (-24, 90), (-48, 80)),
-                    seed + ":sh"))
+    o.append(_blush(cx - 58 * s, cy + 26 * s, 36 * s, 28 * s, seed + ":bL"))
+    o.append(_blush(cx + 58 * s, cy + 22 * s, 36 * s, 28 * s, seed + ":bR"))
     o.append(_light(S((22, -52), (74, -40), (82, 0), (28, -14)), seed + ":li"))
     o.append(_light(S((-34, 44), (18, 56), (6, 82), (-34, 70)), seed + ":li2"))
 
@@ -403,15 +434,19 @@ def _ajumma_head(cx, cy, s=1.0, expr="neutral", seed="aj") -> str:
     drop = {"shock": 0.9, "anger": 0.45}.get(expr, 0.0)
     o.append(mouth(cx + 2 * s, cy + 58 * s, 72 * s, drop=drop, pal=P,
                    grin=(expr == "smug"), seed=seed + ":mouth"))
-    o.append(ink(S((-28, 32), (-44, 62), (-32, 82)), width=2.8,
+    o.append(ink(S((-28, 32), (-44, 62), (-32, 82)), width=5.2,
                  seed=seed + ":foldL", wobble=0.7))
-    o.append(ink(S((30, 30), (48, 60), (36, 80)), width=2.8,
+    o.append(ink(S((30, 30), (48, 60), (36, 80)), width=5.2,
                  seed=seed + ":foldR", wobble=0.7))
-    o.append(ink(S((-40, 86), (6, 102), (48, 84)), width=2.4,
+    o.append(ink(S((-40, 86), (6, 102), (48, 84)), width=4.6,
                  seed=seed + ":chin2", wobble=0.6))
-    o.append(ticks(cx - 56 * s, cy + 24 * s, cx - 30 * s, cy + 30 * s,
-                   n=4, length=4 * s, width=1.1, seed=seed + ":poreL", jitter=5))
-    o.append(ink(skull, width=4.6, closed=True, seed=seed + ":out", wobble=0.8))
+    o.append(ticks(cx - 62 * s, cy - 24 * s, cx - 38 * s, cy + 40 * s,
+                   n=14, length=7 * s, width=1.8, seed=seed + ":tkL", jitter=12))
+    o.append(ticks(cx + 42 * s, cy - 26 * s, cx + 66 * s, cy + 38 * s,
+                   n=14, length=7 * s, width=1.8, seed=seed + ":tkR", jitter=12))
+    o.append(ticks(cx - 40 * s, cy + 76 * s, cx + 44 * s, cy + 78 * s,
+                   n=20, length=6 * s, width=1.6, seed=seed + ":tkC", jitter=12))
+    o.append(ink(skull, width=11.5, closed=True, seed=seed + ":out", wobble=0.8))
     return "".join(o)
 
 

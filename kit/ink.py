@@ -11,9 +11,9 @@ import hashlib
 import numpy as np
 
 # --- locked ink colours ------------------------------------------------------
-INK = "#170b08"       # warm sepia-black. never navy, never pure black
-INK_FINE = "#4d140a"  # dark red, for the finest strokes
-FINE_MAX = 2.3        # a stroke thinner than this goes INK_FINE + translucent
+INK = "#220c1e"       # plum-black, measured off the references
+INK_FINE = "#5a1f2e"  # dark maroon, for the finest strokes
+FINE_MAX = 3.4        # a stroke thinner than this goes INK_FINE + translucent
 FINE_ALPHA = 0.78
 
 
