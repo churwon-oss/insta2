@@ -70,7 +70,7 @@ def _indicator(x, y, seed="ind") -> str:
 # =============================================================================
 def lobby_layers(door_open: float = 0.0) -> dict:
     cx = SET_W / 2
-    back, mid, fg = [], [], []
+    back, mid, fg, leaves = [], [], [], []
 
     # --- back: cool wall, the window, the warm patch it throws, the plant ----
     back.append(jitter_poly([(0, 0), (SET_W, 0), (SET_W, SET_H), (0, SET_H)],
@@ -99,11 +99,11 @@ def lobby_layers(door_open: float = 0.0) -> dict:
     back.append(_mailboxes(86, 880, 300, 280, 3, 3, "mail"))
     back.append(_board(1150, 400, 300, 300, "board"))
     back.append(_extinguisher(170, 1340, 1.0, "ext"))
-    # the plant: background life, its leaves move
-    back.append(plant(1300, 1240))
+    # the plant is its own layer so its leaves can move frame to frame
 
     # --- mid: the lift doors, frame, panel, indicator -----------------------
     dl, dr = cx - 300, cx + 300
+    _mid_real = mid
     gap = door_open * 290
     mid.append(jitter_poly([(dl - 54, 380), (dr + 54, 380), (dr + 54, 1640),
                             (dl - 54, 1640)], P["violet"], amp=1.4,
@@ -112,22 +112,26 @@ def lobby_layers(door_open: float = 0.0) -> dict:
     mid.append(jitter_poly([(dl, 420), (dr, 420), (dr, 1620), (dl, 1620)],
                            "#120a14", amp=1.0, seed="void", smooth=False))
     for side, sign in ((dl, 1), (dr, -1)):
-        x0 = side + sign * gap
-        leaf = [(x0, 420), (x0 + sign * 300, 420), (x0 + sign * 300, 1620), (x0, 1620)]
+        # the leaf retracts toward its own jamb: the opening grows from the middle
+        x0 = side
+        inner = cx - sign * gap
+        leaf = [(x0, 420), (inner, 420), (inner, 1620), (x0, 1620)]
+        mid = leaves  # the leaves slide; everything behind them does not
         mid.append(jitter_poly(leaf, P["cobalt"], amp=1.6,
                                seed=f"leaf{sign}", smooth=False))
         # brushed metal: vertical tick rows, never long hatching
         for i in range(7):
             u = (i + 0.5) / 7
-            lx = x0 + sign * 300 * u
+            lx = x0 + (inner - x0) * u
             mid.append(ticks(lx, 470, lx, 1570, n=13, length=9, width=1.5,
                              angle=np.pi / 2, seed=f"brush{sign}{i}", jitter=7))
-        mid.append(jitter_poly([(x0 + sign * 300, 420), (x0 + sign * 190, 420),
-                                (x0 + sign * 190, 1620), (x0 + sign * 300, 1620)],
+        mid.append(jitter_poly([(inner, 420), (inner - sign * 110, 420),
+                                (inner - sign * 110, 1620), (inner, 1620)],
                                P["violet"], amp=1.2, seed=f"leafsh{sign}",
                                smooth=False, alpha=0.55))
         mid.append(ink(leaf, width=5.0, closed=True, seed=f"leafo{sign}",
                        wobble=0.7, smooth=False))
+    mid = _mid_real
     mid.append(ink([(dl - 54, 380), (dr + 54, 380), (dr + 54, 1640), (dl - 54, 1640)],
                    width=6.0, closed=True, seed="frameo", wobble=0.8, smooth=False))
     mid.append(_indicator(cx, 330, "ind"))
@@ -147,7 +151,8 @@ def lobby_layers(door_open: float = 0.0) -> dict:
                       width=2.4, seed=f"tilev{i}", wobble=0.6))
     fg.append(_mat(520, 1700, 460, 130, "mat"))
     fg.append(ink([(0, 1640), (SET_W, 1640)], width=5.0, seed="floorline", wobble=0.8))
-    return dict(back="".join(back), mid="".join(mid), fg="".join(fg))
+    return dict(back="".join(back), mid="".join(mid), fg="".join(fg),
+                leaves="".join(leaves))
 
 
 def plant(x, y, seed="plant", sway=0.0) -> str:
