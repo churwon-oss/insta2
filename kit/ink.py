@@ -17,6 +17,26 @@ FINE_MAX = 2.3        # a stroke thinner than this goes INK_FINE + translucent
 FINE_ALPHA = 0.78
 
 
+_WSCALE = [1.0]
+
+
+class width_scale:
+    """Ink widths are absolute px, so a part drawn at 0.33 scale came out with
+    strokes three times too heavy and went muddy. Scale them with the part."""
+
+    def __init__(self, v: float):
+        self.v = float(v)
+
+    def __enter__(self):
+        self.prev = _WSCALE[0]
+        _WSCALE[0] = self.v
+        return self
+
+    def __exit__(self, *a):
+        _WSCALE[0] = self.prev
+        return False
+
+
 def rng_for(part: str, salt: int = 0) -> np.random.Generator:
     """Deterministic generator per body part. Reseed at the start of EVERY part,
     or the drawing shimmers between frames."""
@@ -120,6 +140,7 @@ def ink(points, width: float = 4.0, pressure=None, taper=(0.18, 0.18),
         color: str | None = None, samples: int = 14, alpha: float | None = None,
         smooth: bool = True) -> str:
     """A point list -> one filled, variable-width, tapered, wobbling ink polygon."""
+    width = width * _WSCALE[0]
     gen = rng_for(seed)
     c = (catmull_rom(points, samples, closed) if smooth
          else hand_cut(points, 0.0, gen, closed, step=9.0))
